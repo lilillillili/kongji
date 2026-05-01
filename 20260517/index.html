@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🥭 cyj이란 여자를 🧡하게 되었습니다</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      background:
+        radial-gradient(circle at 15% 85%, rgba(255, 111, 0, 0.30) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(255, 224, 0, 0.30) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(255, 248, 200, 0.20) 0%, transparent 70%),
+        linear-gradient(150deg, #FFF8E1 0%, #FFE082 50%, #FFB300 100%);
+    }
+
+    /* ── Header ─────────────────────────────────────────── */
+    #header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: 20px 16px 12px;
+      text-align: center;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    #header h1 {
+      font-size: clamp(1.7rem, 5vw, 2.9rem);
+      color: #BF360C;
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', '맑은 고딕', sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+
+    #header p {
+      font-size: clamp(0.8rem, 2.2vw, 1rem);
+      color: #E65100;
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', '맑은 고딕', sans-serif;
+      margin-top: 5px;
+    }
+
+    /* ── Floating items ──────────────────────────────────── */
+    .fi {
+      position: fixed;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* ── Quote bubble (subtitle style) ─────────────────── */
+    .qb {
+      background: rgba(10, 8, 4, 0.74);
+      border-radius: 5px;
+      padding: 9px 18px;
+      max-width: 250px;
+      font-size: 0.88rem;
+      color: #fff;
+      text-align: center;
+      line-height: 1.85;
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', '맑은 고딕', sans-serif;
+      letter-spacing: 0.2px;
+    }
+    .qb::before { content: '\201C'; color: #FFD54F; font-size: 1.15em; margin-right: 2px; }
+    .qb::after  { content: '\201D'; color: #FFD54F; font-size: 1.15em; margin-left:  2px; }
+
+    /* ── Background deco emojis ──────────────────────────── */
+    .bd {
+      position: fixed;
+      pointer-events: none;
+      user-select: none;
+      opacity: 0.1;
+      line-height: 1;
+    }
+
+    /* ── BGM button ──────────────────────────────────────── */
+    #bgm-btn {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 50;
+      background: rgba(255,255,255,0.85);
+      border: 2px solid #FFA000;
+      border-radius: 24px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', '맑은 고딕', sans-serif;
+      color: #BF360C;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 3px 14px rgba(255,152,0,0.3);
+      transition: transform 0.1s, background 0.2s;
+      user-select: none;
+    }
+    #bgm-btn:hover  { transform: scale(1.06); background: rgba(255,255,255,0.96); }
+    #bgm-btn:active { transform: scale(0.96); }
+
+    /* ── Hidden YouTube player ───────────────────────────── */
+    #yt-wrap {
+      position: fixed;
+      width: 1px; height: 1px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      bottom: 0; right: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div id="header">
+  <h1 id="h1-title">🥭 생일축하해, 조은상? 🥭</h1>
+  <p id="h1-sub">사탄들의 연합회에 🥭조시퍼의 등장이라...✨</p>
+</div>
+
+<div id="bg"></div>
+<div id="stage"></div>
+
+<div id="yt-wrap"><div id="yt-player"></div></div>
+<button id="bgm-btn" onclick="toggleBgm()">♪ BGM ON</button>
+
+<script src="config.js"></script>
+<script>
+'use strict';
+
+// ── Heart shape ──────────────────────────────────────────
+// viewBox 0 0 160 150
+const CW = 160, CH = 150;
+const CP = [
+  "M 80,140",
+  "C 55,122 2,98 2,62",
+  "C 2,30 22,10 50,10",
+  "C 65,10 76,18 80,30",
+  "C 84,18 95,10 110,10",
+  "C 138,10 158,30 158,62",
+  "C 158,98 105,122 80,140 Z"
+].join(' ');
+
+let uid = 0;
+const stage = document.getElementById('stage');
+const floats = [];
+
+// ── Make heart photo ─────────────────────────────────────
+function makeCloud(src) {
+  const id = 'c' + (uid++);
+  const mobile = window.innerWidth < 600;
+  const sc = mobile
+    ? 0.85 + Math.random() * 0.45   // 모바일: ~136–212px
+    : 1.60 + Math.random() * 0.60;  // 데스크탑: ~256–352px
+  const w  = Math.round(CW * sc);
+  const h  = Math.round(CH * sc);
+
+  const wrap = document.createElement('div');
+  wrap.className = 'fi';
+  wrap.style.filter = 'drop-shadow(2px 5px 11px rgba(0,0,0,.18))';
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + CW + ' ' + CH);
+  svg.setAttribute('width',  w);
+  svg.setAttribute('height', h);
+  svg.style.overflow = 'visible';
+
+  svg.innerHTML =
+    '<defs>' +
+      '<clipPath id="' + id + '">' +
+        '<path d="' + CP + '"/>' +
+      '</clipPath>' +
+    '</defs>' +
+    '<path d="' + CP + '" fill="rgba(255,255,255,.90)"/>' +
+    '<image href="' + src + '" x="0" y="0" width="' + CW + '" height="' + CH + '"' +
+           ' clip-path="url(#' + id + ')" preserveAspectRatio="xMidYMid slice"/>';
+
+  wrap.appendChild(svg);
+  return wrap;
+}
+
+// ── Make quote bubble ───────────────────────────────────
+function makeQuote(text) {
+  const wrap = document.createElement('div');
+  wrap.className = 'fi';
+  wrap.style.filter = 'drop-shadow(0 3px 10px rgba(0,0,0,.45))';
+  const inner = document.createElement('div');
+  inner.className = 'qb';
+  inner.textContent = text;
+  wrap.appendChild(inner);
+  return wrap;
+}
+
+// ── Spawn a floating item ───────────────────────────────
+function spawn(el) {
+  stage.appendChild(el);
+  const ew = el.offsetWidth  || 160;
+  const eh = el.offsetHeight || 92;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const HEADER_H = 100;
+
+  const x  = Math.max(0, Math.random() * (vw - ew));
+  const y  = HEADER_H + Math.random() * Math.max(0, vh - HEADER_H - eh);
+  const sp = 0.14 + Math.random() * 0.26;
+  const an = Math.random() * Math.PI * 2;
+  const ro = (Math.random() - 0.5) * 14;
+
+  el.style.left      = x + 'px';
+  el.style.top       = y + 'px';
+  el.style.transform = 'rotate(' + ro + 'deg)';
+
+  floats.push({
+    el, x, y, ro,
+    vx: Math.cos(an) * sp,
+    vy: Math.sin(an) * sp,
+    wb: Math.random() * Math.PI * 2,
+    ws: 0.006 + Math.random() * 0.010,
+    wa: 0.7   + Math.random() * 1.8,
+  });
+}
+
+// ── Animation loop ──────────────────────────────────────
+function tick() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const HEADER_H = 100;
+
+  for (var i = 0; i < floats.length; i++) {
+    var f = floats[i];
+    f.x  += f.vx;
+    f.y  += f.vy;
+    f.wb += f.ws;
+    var ew = f.el.offsetWidth;
+    var eh = f.el.offsetHeight;
+
+    if (f.x < 0)       { f.x = 0;        f.vx =  Math.abs(f.vx); }
+    if (f.x > vw - ew) { f.x = vw - ew;  f.vx = -Math.abs(f.vx); }
+    if (f.y < HEADER_H){ f.y = HEADER_H; f.vy =  Math.abs(f.vy); }
+    if (f.y > vh - eh) { f.y = vh - eh;  f.vy = -Math.abs(f.vy); }
+
+    f.el.style.left = f.x + 'px';
+    f.el.style.top  = (f.y + Math.sin(f.wb) * f.wa) + 'px';
+  }
+  requestAnimationFrame(tick);
+}
+
+// ── Background emoji scatter ────────────────────────────
+var EMOJIS = ['🥭','✨','🌟','💛','🧡','🌸','🫧'];
+var bg = document.getElementById('bg');
+for (var i = 0; i < 30; i++) {
+  var d = document.createElement('div');
+  d.className = 'bd';
+  d.textContent = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+  d.style.fontSize = (1.2 + Math.random() * 3.0) + 'rem';
+  d.style.left     = (Math.random() * 97) + '%';
+  d.style.top      = (Math.random() * 97) + '%';
+  bg.appendChild(d);
+}
+
+// ── Personalize header ──────────────────────────────────
+if (CONFIG.name && CONFIG.name.trim()) {
+  var n = CONFIG.name.trim();
+  document.getElementById('h1-title').textContent = '🥭 ' + n + ' 생일 축하해! 🥭';
+  document.title = n + ' 생일 축하해! 🥭';
+}
+
+// ── Spawn heart photos ──────────────────────────────────
+var imgs = (CONFIG.images || []).slice().sort(function() { return Math.random() - 0.5; }).slice(0, 10);
+imgs.forEach(function(fn) { spawn(makeCloud('images/' + fn)); });
+
+// ── Spawn quote bubbles ─────────────────────────────────
+var qs = (CONFIG.quotes || []).slice().sort(function() { return Math.random() - 0.5; }).slice(0, 8);
+qs.forEach(function(q)  { spawn(makeQuote(q)); });
+
+// ── Start ───────────────────────────────────────────────
+requestAnimationFrame(tick);
+
+// ── BGM (YouTube IFrame API) ─────────────────────────────
+var YT_VIDEO_ID = 'gpoHWrvumLU';
+var ytPlayer    = null;
+var bgmPlaying  = false;
+
+(function() {
+  var s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(s);
+})();
+
+function onYouTubeIframeAPIReady() {
+  ytPlayer = new YT.Player('yt-player', {
+    height: '1', width: '1',
+    videoId: YT_VIDEO_ID,
+    playerVars: {
+      autoplay: 0,
+      controls: 0,
+      disablekb: 1,
+      fs: 0,
+      loop: 1,
+      playlist: YT_VIDEO_ID,
+      playsinline: 1,
+    },
+  });
+}
+
+function toggleBgm() {
+  var btn = document.getElementById('bgm-btn');
+  if (!ytPlayer || typeof ytPlayer.playVideo !== 'function') {
+    btn.textContent = '♪ 로딩 중…';
+    setTimeout(function() { btn.textContent = '♪ BGM ON'; }, 1500);
+    return;
+  }
+  if (bgmPlaying) {
+    ytPlayer.pauseVideo();
+    bgmPlaying = false;
+    btn.textContent = '♪ BGM ON';
+  } else {
+    ytPlayer.playVideo();
+    bgmPlaying = true;
+    btn.textContent = '♫ BGM OFF';
+  }
+}
+</script>
+</body>
+</html>
